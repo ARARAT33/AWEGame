@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426"><title>AWE Motion Flight 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243a;--line:#29445e;--cyan:#57d9ff;--gold:#ffc76a;--muted:#a9bfd2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f4f8ff;font-family:system-ui,Arial}
+#world{position:fixed;inset:0}#world canvas{width:100%;height:100%;display:block}
+header{position:fixed;z-index:4;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 15px;pointer-events:none}
+header>*{pointer-events:auto}.brand{font-weight:900;letter-spacing:.06em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.18em}
+.hud{display:flex;gap:8px}.pill{background:#081a2bd9;border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:12px;font-weight:800}
+#homeBtn{position:fixed;z-index:5;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));text-decoration:none;color:#eaf5ff;background:#10243aee;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:12px;font-weight:800}
+#controls{position:fixed;z-index:3;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:7px}
+button{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#132c44;color:#fff;font-weight:800;cursor:pointer}
+button.primary{background:var(--cyan);color:#042033;border-color:var(--cyan)}button:disabled{opacity:.45}
+#modal{position:fixed;z-index:8;inset:0;background:#030b16b8;display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{width:min(94vw,570px);max-height:90dvh;overflow:auto;background:#0b1d31;border:1px solid #31506d;border-radius:20px;padding:20px;box-shadow:0 24px 80px #0009}
+.sheet h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 16px}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.mode{min-height:76px;text-align:left;background:#102943}.mode strong{display:block}.mode small{display:block;color:var(--muted);font-weight:500;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.row button{flex:1}
+#status{font-size:12px;color:#9ac9df;min-height:18px;margin-top:12px}
+#camera{position:fixed;z-index:2;right:12px;bottom:75px;width:112px;height:84px;object-fit:cover;transform:scaleX(-1);border-radius:12px;border:1px solid var(--line);display:none;opacity:.75}
+#shop{position:fixed;z-index:7;inset:0;background:#030b16d9;display:none;place-items:center;padding:16px}
+.shop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.item{border:1px solid var(--line);background:#10243a;border-radius:12px;padding:12px}.item strong{display:block}.item small{display:block;color:var(--muted);margin:4px 0 9px}
+#hint{position:fixed;z-index:2;top:72px;left:50%;transform:translateX(-50%);background:#061728a8;padding:7px 12px;border-radius:20px;font-size:11px;color:#d6e8f5;white-space:nowrap}
+@media(max-width:520px){header{padding:10px}.brand{font-size:13px}.pill{padding:7px 9px;font-size:11px}#controls{right:9px;bottom:68px;flex-direction:column}#homeBtn{bottom:12px}.sheet{padding:16px}.sheet h1{font-size:21px}.modes{gap:7px}.mode{padding:9px;font-size:12px}}
+</style></head>
+<body>
+<div id="world"></div>
+<header><div class="brand">AWE MOTION FLIGHT<small>3D FLIGHT SIMULATOR</small></div><div class="hud"><span class="pill" id="score">✦ 0</span><span class="pill" id="coins">◈ 0</span></div></header>
+<div id="hint">Սահեցրու էկրանին՝ HTML ռեժիմում կառավարելու համար</div>
+<img id="camera" autoplay playsinline muted>
+<div id="controls"><button id="shopOpen">◈ Խանութ</button><button id="pause">Ⅱ</button></div>
+<a id="homeBtn" href="../index.html">← AWE GAMES</a>
+<div id="modal"><div class="sheet">
+<h1>✈ AWE Motion Flight 3D</h1><p class="sub">Ընտրիր կառավարման ռեժիմը։ Հավաքիր օղակները, վաստակիր AWE մետաղադրամներ և բացիր նոր ինքնաթիռներ։ Առաջընթացը պահպանվում է այս սարքում։</p>
+<div class="modes">
+<button class="mode" id="htmlMode"><strong>🕹 HTML / 3D</strong><small>Հպում, մկնիկ կամ ստեղնաշար</small></button>
+<button class="mode" id="vrMode"><strong>🥽 VR</strong><small>WebXR համատեղելի սարքեր</small></button>
+<button class="mode" id="sensorMode"><strong>🧍 SENSOR</strong><small>Մարմնի դիրքով կառավարում</small></button>
+<button class="mode" id="handMode"><strong>✋ HAND</strong><small>Ձեռքի դիրքով կառավարում</small></button>
+</div><div class="row"><button class="primary" id="shopFromMenu">Բացել խանութը ◈</button><a href="../index.html" style="flex:1;text-align:center;text-decoration:none;color:#d9edff;background:#132c44;border:1px solid var(--line);border-radius:11px;padding:11px;font-weight:800">Գլխավոր էջ ↗</a></div>
+<div id="status">HTML ռեժիմը աշխատում է առանց տեսախցիկի։ VR / տեսախցիկի ռեժիմները պահանջում են HTTPS և սարքի աջակցություն։</div>
+</div></div>
+<div id="shop"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h1>◈ AWE Hangar</h1><button id="shopClose">Փակել ×</button></div><p class="sub">Գնիր ինքնաթիռի նոր տեսք քո խաղային մետաղադրամներով։ Գնումները պահպանվում են տեղային։</p><p class="pill" style="display:inline-block" id="shopBalance">◈ 0</p><div class="shop-grid" id="shopItems"></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color(0x071a33);scene.fog=new THREE.Fog(0x071a33,35,170);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);camera.position.set(0,5,13);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;$('world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xb8e7ff,0x1b2944,2.1));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-8,15,8);scene.add(sun);
+const mat=(c,m=0,r=.4)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const plane=new THREE.Group();scene.add(plane);
+const body=new THREE.Mesh(new THREE.ConeGeometry(.48,3.3,12),mat(0x45c9f5,.65,.22));body.rotation.x=-Math.PI/2;body.rotation.z=Math.PI;plane.add(body);
+const wings=new THREE.Mesh(new THREE.BoxGeometry(3.7,.13,.8),mat(0x1d85c5,.45,.25));wings.position.z=.2;plane.add(wings);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(1.15,.12,.4),mat(0x1d85c5,.4,.3));tail.position.set(0,.22,1.25);plane.add(tail);
+const glass=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshPhysicalMaterial({color:0x9cecff,metalness:.45,roughness:.12,transparent:true,opacity:.85}));glass.position.set(0,.25,-.4);glass.scale.set(.8,.6,1.4);plane.add(glass);plane.position.set(0,1,4);
+const sky=new THREE.Group();scene.add(sky);for(let i=0;i<350;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.035,5,5),mat(0xffffff));s.position.set((Math.random()-.5)*100,(Math.random()-.5)*55,-Math.random()*180);sky.add(s)}
+const rings=[],rocks=[];function ring(z){const g=new THREE.Mesh(new THREE.TorusGeometry(1.65,.09,10,42),mat(0x55ddff,.6,.2));g.position.set((Math.random()-.5)*12,(Math.random()-.5)*7,z);scene.add(g);rings.push(g)}
+function rock(z){const g=new THREE.Mesh(new THREE.IcosahedronGeometry(.8+Math.random()*.55,1),mat(0xf28b45,.1,.8));g.position.set((Math.random()-.5)*15,(Math.random()-.5)*8,z);scene.add(g);rocks.push(g)}
+for(let z=-24;z>-180;z-=20){ring(z);rock(z-9)}
+const skins=[{id:'blue',name:'AWE Sky',cost:0,color:0x45c9f5},{id:'gold',name:'Solar Gold',cost:80,color:0xffc34d},{id:'violet',name:'Nebula',cost:150,color:0xa88cff},{id:'red',name:'Crimson',cost:230,color:0xff647c},{id:'mint',name:'Quantum Mint',cost:320,color:0x6af0c0}];
+const saved=JSON.parse(localStorage.getItem('awe-motion-flight-v1')||'{}');let coins=Math.max(0,saved.coins||0),owned=new Set(saved.owned||['blue']),skin=saved.skin||'blue',score=0,level=1,active=false,mode='html',stream=null,poseTask=null,handTask=null,detectBusy=false,lastDetect=0,target={x:0,y:1},last=0,gameEnded=false;
+function persist(){localStorage.setItem('awe-motion-flight-v1',JSON.stringify({coins,owned:[...owned],skin}))}
+function ui(){ $('score').textContent='✦ '+score;$('coins').textContent='◈ '+coins;$('shopBalance').textContent='◈ '+coins;body.material.color.setHex(skins.find(s=>s.id===skin).color);wings.material.color.setHex(skins.find(s=>s.id===skin).color)}
+function addCoins(n){coins+=n;persist();ui()}
+function renderShop(){$('shopItems').innerHTML=skins.map(s=>{const has=owned.has(s.id),selected=skin===s.id;return '<div class="item"><div style="height:45px;border-radius:8px;background:linear-gradient(135deg,#16334c,#0a1828);display:grid;place-items:center;font-size:27px;color:#'+s.color.toString(16)+'">✈</div><strong>'+s.name+'</strong><small>'+(has?(selected?'Ընտրված է':'Բացված է'):'Գին՝ ◈ '+s.cost)+'</small><button data-skin="'+s.id+'" '+(selected||(!has&&coins<s.cost)?'disabled':'')+'>'+(selected?'Ընտրված':has?'Ընտրել':'Գնել')+'</button></div>'}).join('')}
+$('shopItems').addEventListener('click',e=>{const b=e.target.closest('[data-skin]');if(!b)return;const s=skins.find(x=>x.id===b.dataset.skin);if(!owned.has(s.id)){if(coins<s.cost)return;coins-=s.cost;owned.add(s.id)}skin=s.id;persist();ui();renderShop()});
+function openShop(){$('shop').style.display='grid';renderShop()}$('shopOpen').onclick=openShop;$('shopFromMenu').onclick=openShop;$('shopClose').onclick=()=>$('shop').style.display='none';
+function reset(){score=0;level=1;target={x:0,y:1};plane.position.set(0,1,4);rings.forEach(o=>{o.position.z=-30-Math.random()*130;o.position.x=(Math.random()-.5)*12;o.position.y=(Math.random()-.5)*7});rocks.forEach(o=>{o.position.z=-35-Math.random()*130;o.position.x=(Math.random()-.5)*15;o.position.y=(Math.random()-.5)*8});gameEnded=false;ui()}
+function endGame(){active=false;gameEnded=true;$('modal').style.display='grid';$('modal').querySelector('h1').textContent='Թռիչքն ավարտվեց';$('modal').querySelector('.sub').textContent='Հավաքած միավորներ՝ '+score+'։ Ընտրիր ռեժիմը՝ նորից սկսելու համար։'}
+function animate(t){const dt=Math.min((t-last)/16.67||1,2);last=t;if(active){plane.position.x+=(target.x*6-plane.position.x)*.055*dt;plane.position.y+=(target.y*3.8-plane.position.y)*.055*dt;plane.rotation.z+=(-target.x*.2-plane.rotation.z)*.06*dt;plane.rotation.x+=((target.y-1)*.12-plane.rotation.x)*.05*dt;
+for(const o of [...rings,...rocks]){o.position.z+=.55*dt*(1+level*.1);if(o.position.z>10){o.position.z=-150-Math.random()*35;o.position.x=(Math.random()-.5)*(rings.includes(o)?12:15);o.position.y=(Math.random()-.5)*8}
+if(rocks.includes(o)&&o.position.distanceTo(plane.position)<1.2){endGame();break}
+if(rings.includes(o)&&o.position.z>3.2&&o.position.z<4.8&&o.position.distanceTo(plane.position)<2){score+=10;addCoins(5);level=1+Math.floor(score/100);o.position.z=-150-Math.random()*35;ui()}
+}
+sky.children.forEach(s=>{s.position.z+=.2*dt;if(s.position.z>15)s.position.z=-180});
+}
+camera.position.x+=(plane.position.x*.18-camera.position.x)*.025;camera.position.y+=(5+plane.position.y*.12-camera.position.y)*.025;camera.lookAt(plane.position.x*.3,plane.position.y*.25,-12);renderer.render(scene,camera)}
+renderer.setAnimationLoop(animate);
+function start(m){mode=m;reset();active=true;$('modal').style.display='none';$('hint').textContent=({html:'HTML 3D · սահեցրու էկրանին կամ օգտագործիր սլաքները',vr:'VR · նայիր դեպի թռիչքի ուղղությունը',sensor:'SENSOR · թեքիր մարմինդ ձախ/աջ և շարժիր ձեռքերդ',hand:'HAND · շարժիր ցուցամատդ տեսախցիկի առջև'})[m];if(m==='sensor'||m==='hand')cameraStart(m)}
+$('htmlMode').onclick=()=>start('html');$('sensorMode').onclick=()=>start('sensor');$('handMode').onclick=()=>start('hand');
+$('vrMode').onclick=async()=>{if(!navigator.xr){$('status').textContent='Այս դիտարկիչը WebXR չի աջակցում։ Օգտագործիր HTML կամ SENSOR ռեժիմը։';return}try{const ok=await navigator.xr.isSessionSupported('immersive-vr');if(!ok)throw Error('Սարքը immersive VR չի աջակցում');start('vr');const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(session);session.addEventListener('end',()=>{active=false;$('modal').style.display='grid'});$('status').textContent='VR սեսիան միացված է։'}catch(e){$('status').textContent='VR չհաջողվեց միացնել․ '+e.message}};
+const video=document.createElement('video');video.id='feed';video.autoplay=true;video.playsInline=true;video.muted=true;$('camera').replaceWith(video);video.id='camera';video.style.display='none';
+async function cameraStart(which){try{if(!isSecureContext)throw Error('Տեսախցիկի ռեժիմը պահանջում է HTTPS կամ localhost։');$('status').textContent='Թույլատրիր տեսախցիկը․ բեռնում ենք AI մոդելը…';stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});video.srcObject=stream;video.style.display='block';await video.play();const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm');const files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');
+if(which==='sensor')poseTask=await vision.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+else handTask=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2});
+$('status').textContent=which==='sensor'?'Մարմնի հետևումը ակտիվ է։':'Ձեռքի հետևումը ակտիվ է։';detectLoop()}catch(e){$('status').textContent='Տեսախցիկի ռեժիմի սխալ․ '+e.message+'։ Կարող ես ընտրել HTML ռեժիմը։';video.style.display='none';if(stream)stream.getTracks().forEach(t=>t.stop());}}
+function detectLoop(){if(!active||detectBusy)return;requestAnimationFrame(detectLoop);if(video.readyState<2||performance.now()-lastDetect<65)return;lastDetect=performance.now();detectBusy=true;try{if(mode==='sensor'&&poseTask){const p=poseTask.detectForVideo(video,lastDetect).landmarks?.[0];if(p){const a=p[11],b=p[12],lh=p[15],rh=p[16];if(a&&b){target.x=Math.max(-1,Math.min(1,(.5-(a.x+b.x)/2)*3));if(lh&&rh)target.y=Math.max(-.5,Math.min(2.7,2.1-(lh.y+rh.y)/2*3.2))}}}if(mode==='hand'&&handTask){const p=handTask.detectForVideo(video,lastDetect).landmarks?.[0];if(p?.[8]){target.x=Math.max(-1,Math.min(1,(.5-p[8].x)*3));target.y=Math.max(-.5,Math.min(2.7,2.7-p[8].y*3.4))}}}catch(e){console.warn(e)}finally{detectBusy=false}}
+let pointer=false;renderer.domElement.addEventListener('pointerdown',e=>{pointer=true;move(e)});renderer.domElement.addEventListener('pointermove',e=>{if(pointer)move(e)});window.addEventListener('pointerup',()=>pointer=false);
+function move(e){if(!active||mode!=='html')return;target.x=(e.clientX/innerWidth-.5)*2;target.y=2.8-(e.clientY/innerHeight)*3.5}
+window.addEventListener('keydown',e=>{if(!active||mode!=='html')return;if(e.key==='ArrowLeft'||e.key==='a')target.x=Math.max(-1,target.x-.18);if(e.key==='ArrowRight'||e.key==='d')target.x=Math.min(1,target.x+.18);if(e.key==='ArrowUp'||e.key==='w')target.y=Math.min(2.7,target.y+.18);if(e.key==='ArrowDown'||e.key==='s')target.y=Math.max(-.5,target.y-.18)});
+$('pause').onclick=()=>{active=false;$('modal').style.display='grid';$('modal').querySelector('h1').textContent='Դադար';$('modal').querySelector('.sub').textContent='Թռիչքը դադարեցված է։ Ընտրիր ռեժիմը՝ շարունակելու համար։'};
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ui();renderShop();
+</script></body></html>
