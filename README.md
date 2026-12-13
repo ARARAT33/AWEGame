@@ -43,6 +43,14 @@ Accepted aliases include `name`, `desc`, `elink`, `url`, `launch_url`, `download
 - A static website cannot technically force a downloaded Windows/macOS/Linux executable to launch only from the website. That requires a separately installed launcher or operating-system integration. AWEGame does not pretend to provide that restriction.
 - Some third-party game hosts prohibit iframe embedding. Those titles may need to be hosted under AWE-controlled pages for guaranteed in-site launch.
 
+## AWE Motion Flight 3D
+
+- Published at `games/motionflight3d.html` and listed in the local AWEGame catalog (`games.js`).
+- Four control modes: HTML touch/keyboard, WebXR VR, AI body tracking (camera), and AI hand tracking (camera).
+- Local AWE coin balance, aircraft skin shop, and local progress persistence. Coins are earned by collecting flight rings.
+- Camera modes require HTTPS or localhost, camera permission, internet access for the MediaPipe model/CDN, and a compatible browser. VR requires WebXR and a compatible headset/browser.
+- The game links back to the AWEGame home page and is embeddable in the AWEGame player with camera and WebXR permissions.
+
 ## Platform features
 
 - Futuristic responsive AWE Playverse interface with animated cosmic surfaces and liquid-glass panels.
