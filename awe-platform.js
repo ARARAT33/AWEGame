@@ -13,7 +13,8 @@ const canon=p=>{const s=String(p||'').toLowerCase().trim();if(/windows|win32|win
 const asList=v=>(Array.isArray(v)?v:typeof v==='string'?v.split(/[,|;/]+/):[]).map(canon).filter(Boolean);
 function detectOS(){const p=(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent||'').toLowerCase();if(/android/.test(p))return'android';if(/iphone|ipad|ipod|ios/.test(p))return'ios';if(/win/.test(p))return'windows';if(/mac/.test(p))return'macos';if(/linux|x11/.test(p))return'linux';return'unknown'}
 const device=detectOS();
-const localGames=(window.AWE_GAMES||[]).map((g,i)=>({id:'local-'+(g.folder||i),title:g.title,description:g.description,play_url:g.folder?'games/'+g.folder:'',elink:g.folder?'games/'+g.folder:'',logo:g.logo||'',developer:g.developer||'AWEGames',platforms:['web'],category:categoryOf(g),source:'AWEGame',type:'web',featured:true}));
+const PLAY_HOST='https://play.game.aweconnect.dpdns.org/';
+const localGames=(window.AWE_GAMES||[]).map((g,i)=>({id:'local-'+(g.folder||i),title:g.title,description:g.description,play_url:g.folder?PLAY_HOST+g.folder:'',elink:g.folder?PLAY_HOST+g.folder:'',logo:g.logo||'',developer:g.developer||'AWEGames',platforms:['web'],category:categoryOf(g),source:'AWEGame',type:'web',featured:true}));
 function categoryOf(g){const s=(String(g.title||'')+' '+String(g.description||'')).toLowerCase();if(/defender|shooter|racing|combat|action|neon/.test(s))return'action';if(/reactor|strategy|management|control|simulat/.test(s))return'strategy';if(/random|discover|link|explor/.test(s))return'discovery';return'calm'}
 function normalize(x,i){if(!x||typeof x!=='object')return null;const title=String(x.title??x.name??x.tittle??x.game??'').trim();if(!title)return null;
  const rawDownload=x.download_url||x.download||x.file_url||x.direct_download||'',rawPlay=x.play_url||x.launch_url||x.elink||x.url||'';
