@@ -1,0 +1,10 @@
+/engine/*
+  Cache-Control: no-store, max-age=0, must-revalidate
+/games/engine/*
+  Cache-Control: no-store, max-age=0, must-revalidate
+/motionflight3d.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+/engine/awe-motion.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+/games/engine/awe-motion.js
+  Cache-Control: no-store, max-age=0, must-revalidate
