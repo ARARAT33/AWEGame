@@ -75,3 +75,10 @@ New engine-powered experiences: Quantum Rift and Particle Forge. Motion Flight 3
 ## Privacy and performance
 
 Camera access is requested only after the player selects a camera mode. Frames and landmarks stay in memory on the device and are not uploaded by AWEGame. Game profiles, scores, skins, and preferences use browser-local storage. Cross-device sync is intentionally not provided. WebGL, WebXR, GPU delegates, and gamepad support depend on the browser and hardware; games must retain touch/keyboard or fallback rendering paths.
+
+
+## AWEGame Universe
+
+The ten-world static-first collection is available at `games/universe.html` and is listed in the local AWEGame catalog. It includes SKYMASTER, PORTAL ZERO, ROBOT EMPIRE, SHADOW, DEEP UNKNOWN, NEON RUSH, HANDS OF MAGIC, WORLD ZERO, LAST SIGNAL and REALITY BREAK. The first release is a playable 2D canvas collection with keyboard, touch and optional device-tilt input, plus local progress persistence.
+
+See [docs/UNIVERSE_ARCHITECTURE.md](docs/UNIVERSE_ARCHITECTURE.md) for the game loops, architecture, input support, privacy model and quality gates. Existing Motion Flight 3D remains separate and retains its previously implemented touch/keyboard, VR, body-tracking and hand-tracking modes. Camera-based controls are not claimed for every Universe world in this initial release.
