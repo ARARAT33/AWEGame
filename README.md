@@ -68,7 +68,7 @@ Player name, favorites, recent history, theme and local achievements stay in bro
 
 ## AWE Universal Engine
 
-The static engine lives in `engine/awe-engine.js` and `engine/awe-motion.js`. It provides a shared animation loop, keyboard/touch/gamepad input abstraction, per-game local settings and save storage, lightweight synthesized sound, capability flags, and optional local camera inference. Games remain ordinary static files and run on the visitor's device. No API server, database, account, Workers, Functions, or remote save service is required. External libraries and model files may be downloaded from their public CDNs when a game first opens; camera inference itself runs locally in the browser.
+The shared static engine is available at `games/engine/awe-engine.js` and `games/engine/awe-motion.js` (with root-level mirrors for the main-site deployment). It provides a shared animation loop, keyboard/touch/gamepad input abstraction, per-game local settings and save storage, lightweight synthesized sound, capability flags, and optional local camera inference. Games remain ordinary static files and run on the visitor's device. No API server, database, account, Workers, Functions, or remote save service is required. External libraries and model files may be downloaded from their public CDNs when a game first opens; camera inference itself runs locally in the browser.
 
 New engine-powered experiences: Quantum Rift and Particle Forge. Motion Flight 3D is published from the supplied updated HTML and uses the same engine plus local MediaPipe pose/hand tracking.
 

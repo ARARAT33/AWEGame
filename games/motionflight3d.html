@@ -63,8 +63,8 @@ button.primary{background:var(--cyan);color:#042033;border-color:var(--cyan)}but
 <p class="sub">Կարգավորումները պահվում են միայն այս սարքում։</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {Engine,Loop} from '../engine/awe-engine.js';
-import {MotionInput} from '../engine/awe-motion.js';
+import {Engine,Loop} from './engine/awe-engine.js';
+import {MotionInput} from './engine/awe-motion.js';
 const $=id=>document.getElementById(id),clamp=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v)),R=Math.random;
 // ---------- three.js scene (renderer only; all game plumbing comes from the AWE engine) ----------
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x071a33);scene.fog=new THREE.Fog(0x071a33,35,170);

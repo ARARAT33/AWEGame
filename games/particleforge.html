@@ -3,7 +3,7 @@
 </style></head><body><div id="world"></div><header><div class="brand">AWE PARTICLE FORGE<small>GENERATIVE REALTIME SANDBOX</small></div><div class="hud"><span class="pill" id="count">2,400 particles</span><button id="reset">Reset field</button></div></header><section class="panel"><strong>Shape the field</strong><p>Touch or drag to bend the particle stream. Switch the field mode; your choice stays on this device.</p><div class="actions"><button data-mode="orbit" class="active">Orbit</button><button data-mode="vortex">Vortex</button><button data-mode="wave">Wave</button><button data-mode="bloom">Bloom</button></div><p style="margin-bottom:0"><a href="../index.html">← AWE Games</a> · GPU rendering · local-only session</p></section><div class="hint">Drag / touch to influence particles<br>Scroll to change field radius</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {Engine} from '../engine/awe-engine.js';
+import {Engine} from './engine/awe-engine.js';
 const $=id=>document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color(0x080b18);scene.fog=new THREE.FogExp2(0x080b18,.018);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);camera.position.set(0,0,34);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);$('world').append(renderer.domElement);

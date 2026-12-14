@@ -3,7 +3,7 @@
 </style></head><body><div id="world"></div><header><div class="brand">AWE QUANTUM RIFT<small>PROCEDURAL 3D PORTAL RUNNER</small></div><div class="hud"><span class="pill" id="score">RIFT 0</span><span class="pill" id="best">BEST 0</span></div></header><section class="menu" id="menu"><h1>Enter the Rift</h1><p>Fly through unstable gates, avoid fractured matter and build your local best. Keyboard, touch, pointer and gamepad supported. No account or server.</p><button id="start">Start run</button></section><div class="foot"><a href="../index.html">← AWE Games</a> · WASD / arrows / drag</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {Engine} from '../engine/awe-engine.js';
+import {Engine} from './engine/awe-engine.js';
 const $=id=>document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color(0x070b19);scene.fog=new THREE.Fog(0x070b19,25,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,3,12);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);$('world').append(renderer.domElement);
