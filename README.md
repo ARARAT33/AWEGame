@@ -64,3 +64,14 @@ Accepted aliases include `name`, `desc`, `elink`, `url`, `launch_url`, `download
 ## Privacy and limitations
 
 Player name, favorites, recent history, theme and local achievements stay in browser storage. No cloud account, cross-device sync, online leaderboard or multiplayer backend is provided. Clearing browser storage may erase local progress. Browser screen capture requires HTTPS or localhost and explicit user permission. Downloaded desktop software remains subject to the operating system's security checks.
+
+
+## AWE Universal Engine
+
+The static engine lives in `engine/awe-engine.js` and `engine/awe-motion.js`. It provides a shared animation loop, keyboard/touch/gamepad input abstraction, per-game local settings and save storage, lightweight synthesized sound, capability flags, and optional local camera inference. Games remain ordinary static files and run on the visitor's device. No API server, database, account, Workers, Functions, or remote save service is required. External libraries and model files may be downloaded from their public CDNs when a game first opens; camera inference itself runs locally in the browser.
+
+New engine-powered experiences: Quantum Rift and Particle Forge. Motion Flight 3D is published from the supplied updated HTML and uses the same engine plus local MediaPipe pose/hand tracking.
+
+## Privacy and performance
+
+Camera access is requested only after the player selects a camera mode. Frames and landmarks stay in memory on the device and are not uploaded by AWEGame. Game profiles, scores, skins, and preferences use browser-local storage. Cross-device sync is intentionally not provided. WebGL, WebXR, GPU delegates, and gamepad support depend on the browser and hardware; games must retain touch/keyboard or fallback rendering paths.

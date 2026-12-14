@@ -1,4 +1,6 @@
 const games = [
+  {title:"Quantum Rift",folder:"quantumrift.html",description:"A procedural 3D portal-runner with adaptive rendering, local high-score persistence, keyboard, touch and gamepad controls.",developer:"AWE Labs",icon:"🌀"},
+  {title:"Particle Forge",folder:"particleforge.html",description:"A generative 3D particle sandbox: shape fields with touch and pointer gestures, sculpt flowing patterns and save your local settings.",developer:"AWE Labs",icon:"✧"},
   {title:"AWE Motion Flight 3D",folder:"motionflight3d.html",description:"A 3D flight game with four control modes: touch/keyboard HTML, WebXR VR, AI body tracking and AI hand tracking. Collect rings, earn AWE coins and unlock aircraft skins in the local hangar.",developer:"AWEGames",icon:"✈️"},
   {title:"Random Links",folder:"randomlink.html",description:"It's a game that discovers links across the web that you would otherwise never find. Always see something brand new!",developer:"AWEGames",icon:"✈"},
   {title:"Neon Defender",folder:"neondefender.html",description:"Neon Defender Omega is an action-packed space shooter featuring explosive neon visuals, customizable starships, autonomous orbital drones, and intense boss fights. Upgrade your fleet across 100+ market tiers, dominate space waves, and protect the galaxy!",developer:"AWEGames",icon:"✈️🛩️"},
