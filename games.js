@@ -1,4 +1,4 @@
-const games = [
+const games = [\n  {title:"AWEGame Universe",folder:"universe.html",description:"A static-first collection of ten original playable worlds: flight, portal puzzles, robot building, stealth, underwater exploration, neon racing, spellcraft, world building, space survival and reality reflex. Keyboard, touch and optional device tilt controls with local progress.",developer:"AWEGames",icon:"🌌"},
   {title:"Quantum Rift",folder:"quantumrift.html",description:"A procedural 3D portal-runner with adaptive rendering, local high-score persistence, keyboard, touch and gamepad controls.",developer:"AWE Labs",icon:"🌀"},
   {title:"Particle Forge",folder:"particleforge.html",description:"A generative 3D particle sandbox: shape fields with touch and pointer gestures, sculpt flowing patterns and save your local settings.",developer:"AWE Labs",icon:"✧"},
   {title:"AWE Motion Flight 3D",folder:"motionflight3d.html",description:"A 3D flight game with four control modes: touch/keyboard HTML, WebXR VR, AI body tracking and AI hand tracking. Collect rings, earn AWE coins and unlock aircraft skins in the local hangar.",developer:"AWEGames",icon:"✈️"},
