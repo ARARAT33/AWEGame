@@ -131,7 +131,7 @@ function moveWorld(dt){const pz=plane.position.z;
 // ---------- fixed-step game logic (dt in 60-Hz frame units) ----------
 function update(dt){
  if(E.phase!=='play')return;const M=motion.state,cam=mode==='hand'||mode==='sensor';let hold=false;
- if(mode==='vr'){if(renderer.xr.isPresenting){const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');target.x=clamp(-e.y*1.8);target.y=clamp(e.x*2.4)}}
+ if(mode==='vr'){if(renderer.xr.isPresenting){const xrCamera=renderer.xr.getCamera(camera);const e=new THREE.Euler().setFromQuaternion(xrCamera.quaternion,'YXZ');target.x=clamp(-e.y*1.8);target.y=clamp(e.x*2.4)}}
  else if(cam){if(M.found)lostT=0;else lostT+=dt;if(M.found&&!M.calibrating){target.x=M.x;target.y=M.y}
   hold=lostT>25||M.calibrating;
   banner(M.calibrating?'◎ Չափաբերում… '+Math.round(M.progress*100)+'%':lostT>25?(mode==='hand'?'✋ Ձեռքը չի երևում':'🧍 Ուսերն ու ձեռքերը չեն երևում'):'')}
