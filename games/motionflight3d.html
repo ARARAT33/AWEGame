@@ -68,7 +68,7 @@ if(!window.__AWE_LEGACY_MODE__){
 const [THREE,engineModule,motionModule]=await Promise.all([
  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),
  import('./engine/awe-engine.js'),
- import('./engine/awe-motion.js?v=20261218-compat')
+ import('./engine/awe-motion.js?v=20261218-legacycam')
 ]);
 const {Engine,Loop}=engineModule;
 const {MotionInput}=motionModule;
