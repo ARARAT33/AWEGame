@@ -50,7 +50,15 @@ button.primary{background:var(--cyan);color:#042033;border-color:var(--cyan)}but
 <button class="mode" id="vrMode"><strong>🥽 VR</strong><small>WebXR · գլխի շարժումով</small></button>
 <button class="mode" id="sensorMode"><strong>🧍 SENSOR</strong><small>Ձեռքերդ թևերի պես · տեսախցիկ</small></button>
 <button class="mode" id="handMode"><strong>✋ HAND</strong><small>Մեկ ձեռքի շարժումով · տեսախցիկ</small></button>
-</div><div class="row"><button class="primary" id="resume" style="display:none">Շարունակել ▶</button><button id="shopFromMenu">Բացել խանութը ◈</button><a href="https://game.aweconnect.dpdns.org/" style="text-align:center;text-decoration:none;color:#d9edff;background:#132c44;border:1px solid var(--line);border-radius:11px;padding:11px;font-weight:800">Գլխավոր էջ ↗</a></div>
+</div>
+<div style="margin-top:14px;padding:12px;border:1px solid #29445e;border-radius:12px;background:#081a2b">
+<strong style="font-size:13px">📷 Տեսախցիկի աղբյուր</strong>
+<p class="sub" style="margin:5px 0 8px">Ընտրիր համակարգչի տեսախցիկը կամ OBS Virtual Camera-ն։ VDO.Ninja-ի հեռախոսային հոսքը կարող ես փոխանցել Chrome-ի ներդիրից։</p>
+<div class="row" style="margin-top:6px"><select id="cameraDevice" style="flex:1;min-width:0;padding:10px;border-radius:10px;background:#132c44;color:white;border:1px solid #29445e"><option value="">Ավտոմատ տեսախցիկ</option></select><button id="refreshCameras" type="button">↻ Թարմացնել</button></div>
+<div class="row"><button id="vdoSensor" type="button">VDO.Ninja / OBS · SENSOR</button><button id="vdoHand" type="button">VDO.Ninja / OBS · HAND</button></div>
+<p class="sub" style="margin:7px 0 0">VDO.Ninja-ի համար բացիր հեռախոսի <b>View</b> հղումը Chrome-ի առանձին ներդիրում, ապա սեղմիր համապատասխան կոճակը և ընտրիր այդ ներդիրը «Share tab»-ից։ OBS-ի համար ընտրիր OBS Virtual Camera-ն վերևի ցանկից։</p>
+</div>
+<div class="row"><button class="primary" id="resume" style="display:none">Շարունակել ▶</button><button id="shopFromMenu">Բացել խանութը ◈</button><a href="https://game.aweconnect.dpdns.org/" style="text-align:center;text-decoration:none;color:#d9edff;background:#132c44;border:1px solid var(--line);border-radius:11px;padding:11px;font-weight:800">Գլխավոր էջ ↗</a></div>
 <div id="status">Տեսախցիկի պատկերը մշակվում է միայն քո սարքում և ոչ մի տեղ չի ուղարկվում։ Տեսախցիկի ռեժիմները պահանջում են HTTPS։</div>
 </div></div>
 <div id="shop" class="overlay"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h1>◈ AWE Hangar</h1><button id="shopClose">Փակել ×</button></div><p class="sub">Գնիր ինքնաթիռի նոր տեսք քո խաղային մետաղադրամներով։ Գնումները պահպանվում են տեղային։</p><p class="pill" style="display:inline-block" id="shopBalance">◈ 0</p><div class="shop-grid" id="shopItems"></div></div></div>
@@ -152,8 +160,8 @@ function render(a,d){if(LOW_POWER){const now=performance.now(),limit=ULTRA_LOW?5
 const stage=$('cameraStage'),ERR={NotAllowedError:'Տեսախցիկի թույլտվությունը մերժված է։ Բացիր կայքի կարգավորումները → Permissions → Camera → Allow, ապա թարմացրու էջը։',NotFoundError:'Տեսախցիկ չի գտնվել։',NotReadableError:'Տեսախցիկը զբաղված է մեկ այլ հավելվածով։ Փակիր այն և փորձիր կրկին։',SecurityError:'Տեսախցիկի համար անհրաժեշտ է HTTPS (բացիր կայքը https://-ով)։',NotSupportedError:'Այս դիտարկիչը տեսախցիկի API չի տրամադրում։ Փորձիր Chrome կամ Safari։'};
 const motion=new MotionInput({video:$('camera'),canvas:$('view'),onStatus:c=>{if(E.phase!=='prep')return;banner({permission:'📷 Թույլատրիր տեսախցիկը…',model:'⏳ Բեռնվում է ճանաչման մոդելը (առաջին անգամ՝ մի քանի վայրկյան)',cpu:'GPU-ն չի աջակցվում՝ անցնում ենք CPU-ի…',ready:mode==='hand'?'✋ Ձեռքդ պահիր տեսախցիկի առջև՝ կենտրոնում':'🧍 Տարածիր ձեռքերդ թևերի պես և մնա անշարժ',legacy:'📷 Հին տեսախցիկի համատեղելի ռեժիմ․ շարժվիր տեսախցիկի առաջ'}[c]||bannerText)}});
 motion.cfg=S.v;
-async function startCamera(m){const id=++runId;stage.style.display='block';lastFound=null;
- try{if(!await motion.start(m==='hand'?'hand':'body')||id!==runId)return}
+async function startCamera(m,source={}){const id=++runId;stage.style.display='block';lastFound=null;
+ try{if(!await motion.start(m==='hand'?'hand':'body',source)||id!==runId)return}
  catch(e){if(id!==runId)return;console.error(e);motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Տեսախցիկը չաշխատեց',ERR[e.name]||('Սխալ․ '+(e.message||e.name)+'։ Ստուգիր ինտերնետ կապը և փորձիր կրկին։'),false);return}
  const calibrated=await new Promise(resolve=>{const began=performance.now(),iv=setInterval(()=>{if(id!==runId){clearInterval(iv);resolve(false)}else if(!motion.cal){clearInterval(iv);resolve(true)}else if(performance.now()-began>15000){clearInterval(iv);resolve(false)}else banner('◎ Չափաբերում… '+Math.round(motion.state.progress*100)+'%')},100)});
  if(id!==runId)return;
@@ -163,7 +171,15 @@ async function startCamera(m){const id=++runId;stage.style.display='block';lastF
 function start(m){runId++;motion.stop();stage.style.display='none';stage.classList.remove('detected');mode=m;reset();$('modal').style.display='none';banner('');E.sound.play('start');
  $('hint').textContent={html:'HTML 3D · մկնիկը շարժիր, հպումով սահեցրու, կամ օգտագործիր սլաքները / WASD / գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m]+(LOW_POWER?' · ՑԱԾՐ ՌԵՍՈՒՐՍՆԵՐԻ ՌԵԺԻՄ':'');
  if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m)}else E.setPhase('play')}
-$('htmlMode').onclick=()=>start('html');$('sensorMode').onclick=()=>start('sensor');$('handMode').onclick=()=>start('hand');
+$('htmlMode').onclick=()=>start('html');
+$('sensorMode').onclick=()=>start('sensor');
+$('handMode').onclick=()=>start('hand');
+async function refreshCameras(){const sel=$('cameraDevice'),old=sel.value;try{const list=await motion.listCameras();sel.innerHTML='<option value="">Ավտոմատ տեսախցիկ</option>'+list.map((d,i)=>'<option value="'+d.deviceId.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+(d.label||('Տեսախցիկ '+(i+1)))+'</option>').join('');if(old&&list.some(d=>d.deviceId===old))sel.value=old;$('status').textContent=list.length?'Հայտնաբերվեց '+list.length+' տեսախցիկ։ OBS Virtual Camera-ն ընտրիր ցանկից։':'Տեսախցիկները դեռ չեն հայտնաբերվել․ նախ թույլատրիր տեսախցիկի մուտքը։'}catch(e){$('status').textContent='Տեսախցիկների ցանկը հասանելի չէ․ '+e.message}}
+$('refreshCameras').onclick=refreshCameras;
+$('cameraDevice').onfocus=refreshCameras;
+$('vdoSensor').onclick=()=>startCamera('sensor',{display:true});
+$('vdoHand').onclick=()=>startCamera('hand',{display:true});
+refreshCameras();
 $('vrMode').onclick=async()=>{const st=$('status');if(!E.caps.xr){st.textContent='Այս դիտարկիչը WebXR չի աջակցում։ Օգտագործիր HTML, SENSOR կամ HAND ռեժիմը։';return}
  try{if(!await navigator.xr.isSessionSupported('immersive-vr')){st.textContent='VR սարք չի գտնվել։';return}
   start('vr');const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(s);
