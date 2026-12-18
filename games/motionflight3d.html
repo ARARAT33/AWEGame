@@ -143,7 +143,7 @@ function update(dt){
  else if(cam){if(M.found)lostT=0;else lostT+=dt;if(M.found&&!M.calibrating){target.x=M.x;target.y=M.y}
   hold=lostT>25||M.calibrating;
   banner(M.calibrating?'◎ Չափաբերում… '+Math.round(M.progress*100)+'%':lostT>25?(mode==='hand'?'✋ Ձեռքը չի երևում':'🧍 Ուսերն ու ձեռքերը չեն երևում'):'')}
- else{target.x=E.input.axis('x');target.y=E.input.axis('y')}
+ else{target.x=mouseTarget.x;target.y=mouseTarget.y}
  const k=1-Math.pow(.93,dt),vy=target.y*3.4-plane.position.y;
  plane.position.x+=(target.x*6.5-plane.position.x)*k;plane.position.y+=vy*k;
  plane.rotation.z+=((-target.x*.55-(mode==='hand'?M.roll*.5:0))-plane.rotation.z)*k;
@@ -192,9 +192,10 @@ function pause(){const p=E.phase;if(p==='prep'){runId++;motion.stop();stage.styl
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden&&!displayCapture)pause()});
 $('resume').onclick=()=>{$('modal').style.display='none';if(mode==='hand'||mode==='sensor'){E.setPhase('prep');startCamera(mode)}else E.setPhase('play')};
 // ---------- pointer / keyboard ----------
-let pointer=false;const cv=renderer.domElement;
-function move(e){if(E.phase!=='play'||mode!=='html')return;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;E.input.virtual('x','ptr',clamp(((e.clientX-r.left)/r.width-.5)*2.2));E.input.virtual('y','ptr',clamp((.5-(e.clientY-r.top)/r.height)*2.2))}
-cv.addEventListener('pointerdown',e=>{pointer=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}move(e)});cv.addEventListener('pointermove',e=>{if(pointer||e.pointerType==='mouse')move(e)});addEventListener('pointerup',()=>pointer=false);addEventListener('pointercancel',()=>pointer=false);
+let pointer=false;const cv=renderer.domElement;let mouseTarget={x:0,y:0};
+function move(e){if(E.phase!=='play'||mode!=='html')return;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const x=clamp(((e.clientX-r.left)/r.width-.5)*2.2),y=clamp((.5-(e.clientY-r.top)/r.height)*2.2);mouseTarget.x=x;mouseTarget.y=y;E.input.virtual('x','ptr',x);E.input.virtual('y','ptr',y)}
+function onPointerMove(e){if(e.pointerType==='mouse'||pointer)move(e)}
+cv.addEventListener('pointerdown',e=>{pointer=true;move(e)});window.addEventListener('pointermove',onPointerMove,{passive:true});window.addEventListener('mousemove',move,{passive:true});window.addEventListener('pointerup',()=>pointer=false);window.addEventListener('pointercancel',()=>pointer=false);
 addEventListener('keydown',e=>{if(e.key==='Escape')pause();if(E.phase==='play'&&mode==='html'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 reset();ui();renderShop();E.setPhase('menu');E.start();
