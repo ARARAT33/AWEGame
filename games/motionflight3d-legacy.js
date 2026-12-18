@@ -12,7 +12,7 @@
   var style = document.createElement('style');
   style.type = 'text/css';
   style.appendChild(document.createTextNode(
-    '#aweLegacy{position:fixed;z-index:30;inset:0;background:#071426;color:#eef8ff;font:16px Arial,sans-serif;text-align:center;overflow:hidden}' +
+    '#aweLegacy{position:absolute;z-index:30;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background:#071426;color:#eef8ff;font:16px Arial,sans-serif;text-align:center;overflow:hidden}' +
     '#aweLegacy .top{padding:14px;background:#0b2036;border-bottom:1px solid #31506b}' +
     '#aweLegacy .play{position:relative;width:100%;height:65%;min-height:240px;overflow:hidden;background:linear-gradient(#102e4b,#071426)}' +
     '#aweLegacy .plane{position:absolute;left:50%;top:75%;font-size:42px;transform:translate(-50%,-50%)}' +
