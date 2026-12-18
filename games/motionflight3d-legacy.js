@@ -12,7 +12,7 @@
   var style = document.createElement('style');
   style.type = 'text/css';
   style.appendChild(document.createTextNode(
-    '#aweLegacy{position:absolute;z-index:30;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background:#071426;color:#eef8ff;font:16px Arial,sans-serif;text-align:center;overflow:hidden}' +
+    '#aweLegacy{position:absolute;z-index:1;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background:#071426;color:#eef8ff;font:16px Arial,sans-serif;text-align:center;overflow:hidden}' +
     '#aweLegacy .top{padding:14px;background:#0b2036;border-bottom:1px solid #31506b}' +
     '#aweLegacy .play{position:relative;width:100%;height:65%;min-height:240px;overflow:hidden;background:linear-gradient(#102e4b,#071426)}' +
     '#aweLegacy .plane{position:absolute;left:50%;top:75%;font-size:42px;transform:translate(-50%,-50%)}' +
@@ -29,10 +29,10 @@
       '<div class="play" id="aweLegacyPlay"><div class="plane" id="aweLegacyPlane">✈</div></div>' +
       '<div class="bar"><button id="aweLeft">◀ Ձախ</button><button id="aweStart">Սկսել / Նորից</button><button id="aweRight">Աջ ▶</button></div>' +
       '<div class="hint">Հին համակարգիչների համատեղելի ռեժիմ։ Կառավարում՝ ← → կամ A / D, վերև / ներքև՝ ↑ ↓ կամ W / S։ Այս ռեժիմը տեսախցիկ կամ 3D արագացուցիչ չի պահանջում։</div>';
-    document.body.appendChild(root);
+    var host=document.getElementById('world')||document.body;host.appendChild(root);\n    var modal=document.getElementById('modal'),controls=document.getElementById('controls'),cameraStage=document.getElementById('cameraStage'),hint=document.getElementById('hint');\n    if(modal)modal.style.display='none';if(controls)controls.style.display='none';if(cameraStage)cameraStage.style.display='none';if(hint)hint.style.display='none';
     var play=document.getElementById('aweLegacyPlay'), plane=document.getElementById('aweLegacyPlane');
     var scoreEl=document.getElementById('aweLegacyScore'), x=50, y=75, score=0, running=false, keys={}, objects=[], tick=0, timer=null;
-    function pos(){plane.style.left=x+'%';plane.style.top=y+'%'}
+    function pos(){plane.style.left=x+'%';plane.style.top=y+'%'}\n    function pointer(e){var r=play.getBoundingClientRect();x=Math.max(5,Math.min(95,(e.clientX-r.left)/r.width*100));y=Math.max(20,Math.min(92,(e.clientY-r.top)/r.height*100));pos()}\n    play.onmousemove=function(e){if(e.buttons||e.button===0)pointer(e)};play.onmousedown=pointer;play.ontouchmove=function(e){if(e.touches&&e.touches[0])pointer(e.touches[0]);if(e.preventDefault)e.preventDefault()};
     function spawn(){var o=document.createElement('div');o.className='obj';o.innerHTML=(Math.random()>.48?'⭕':'☄');o.style.left=(8+Math.random()*84)+'%';o.style.top='-8%';play.appendChild(o);objects.push({el:o,y:-8,x:parseFloat(o.style.left),ring:o.innerHTML==='⭕'})}
     function step(){
       if(!running)return;
