@@ -75,12 +75,12 @@ const {MotionInput}=motionModule;
 const $=id=>document.getElementById(id),clamp=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v)),R=Math.random;
 const cores=navigator.hardwareConcurrency||2,mem=navigator.deviceMemory||2,saveData=!!(navigator.connection&&navigator.connection.saveData);
 const LOW_POWER=cores<=2||mem<=2||saveData||innerWidth<700;
-const ULTRA_LOW=cores<=1||mem<=1;
+const ULTRA_LOW=cores<=1||mem<=1||((navigator.hardwareConcurrency||2)<=2&&(navigator.deviceMemory||2)<=2);
 // ---------- three.js scene (renderer only; all game plumbing comes from the AWE engine) ----------
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x071a33);if(!LOW_POWER)scene.fog=new THREE.Fog(0x071a33,35,170);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);camera.position.set(0,5,13);
-const renderer=new THREE.WebGLRenderer({antialias:!LOW_POWER,powerPreference:'low-power',stencil:false,depth:true});renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;$('world').appendChild(renderer.domElement);
-const PR=[Math.min(devicePixelRatio||1,LOW_POWER ? .85 : 1.35),LOW_POWER ? .7 : .95,.6];renderer.setPixelRatio(PR[0]);
+const renderer=new THREE.WebGLRenderer({antialias:!LOW_POWER,powerPreference:'low-power',stencil:false,depth:true});renderer.xr.enabled=true;$('world').appendChild(renderer.domElement);
+const DPR=devicePixelRatio||1,PR=[Math.min(DPR,1.25),Math.min(DPR,.72),.5];renderer.setPixelRatio(ULTRA_LOW?PR[2]:LOW_POWER?PR[1]:PR[0]);renderer.setSize(innerWidth,innerHeight);
 if(!LOW_POWER){scene.add(new THREE.HemisphereLight(0xb8e7ff,0x1b2944,1.5));const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(-8,15,8);scene.add(sun)}else{scene.add(new THREE.AmbientLight(0xffffff,.85))}
 const mat=(c,m=0,r=.4)=>LOW_POWER?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const plane=new THREE.Group();scene.add(plane);
@@ -155,11 +155,13 @@ motion.cfg=S.v;
 async function startCamera(m){const id=++runId;stage.style.display='block';lastFound=null;
  try{if(!await motion.start(m==='hand'?'hand':'body')||id!==runId)return}
  catch(e){if(id!==runId)return;console.error(e);motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Տեսախցիկը չաշխատեց',ERR[e.name]||('Սխալ․ '+(e.message||e.name)+'։ Ստուգիր ինտերնետ կապը և փորձիր կրկին։'),false);return}
- await new Promise(res=>{const iv=setInterval(()=>{if(id!==runId||motion.cal){clearInterval(iv);res()}else if(motion.state.found)banner('◎ Չափաբերում… '+Math.round(motion.state.progress*100)+'%')},100)});
+ const calibrated=await new Promise(resolve=>{const began=performance.now(),iv=setInterval(()=>{if(id!==runId){clearInterval(iv);resolve(false)}else if(!motion.cal){clearInterval(iv);resolve(true)}else if(performance.now()-began>15000){clearInterval(iv);resolve(false)}else banner('◎ Չափաբերում… '+Math.round(motion.state.progress*100)+'%')},100)});
+ if(id!==runId)return;
+ if(!calibrated){motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Չհաջողվեց ճանաչել շարժումը','Կանգնիր տեսախցիկի առջև, լավ լուսավորիր սենյակը և ամբողջությամբ ցույց տուր ձեռքերդ։ Կարող ես ընտրել HTML / 3D ռեժիմը՝ առանց տեսախցիկի։',false);return}
  for(const n of [3,2,1]){if(id!==runId)return;banner(String(n));await new Promise(r=>setTimeout(r,800))}
  if(id!==runId)return;banner('');E.setPhase('play')}
 function start(m){runId++;motion.stop();stage.style.display='none';stage.classList.remove('detected');mode=m;reset();$('modal').style.display='none';banner('');E.sound.play('start');
- $('hint').textContent={html:'HTML 3D · սահեցրու էկրանին, սլաքներ / WASD կամ գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m]+(LOW_POWER?' · ՑԱԾՐ ՌԵՍՈՒՐՍՆԵՐԻ ՌԵԺԻՄ':'');
+ $('hint').textContent={html:'HTML 3D · մկնիկը շարժիր, հպումով սահեցրու, կամ օգտագործիր սլաքները / WASD / գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m]+(LOW_POWER?' · ՑԱԾՐ ՌԵՍՈՒՐՍՆԵՐԻ ՌԵԺԻՄ':'');
  if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m)}else E.setPhase('play')}
 $('htmlMode').onclick=()=>start('html');$('sensorMode').onclick=()=>start('sensor');$('handMode').onclick=()=>start('hand');
 $('vrMode').onclick=async()=>{const st=$('status');if(!E.caps.xr){st.textContent='Այս դիտարկիչը WebXR չի աջակցում։ Օգտագործիր HTML, SENSOR կամ HAND ռեժիմը։';return}
@@ -173,13 +175,13 @@ $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(do
 $('resume').onclick=()=>{$('modal').style.display='none';if(mode==='hand'||mode==='sensor'){E.setPhase('prep');startCamera(mode)}else E.setPhase('play')};
 // ---------- pointer / keyboard ----------
 let pointer=false;const cv=renderer.domElement;
-function move(e){if(E.phase!=='play'||mode!=='html')return;E.input.virtual('x','ptr',clamp((e.clientX/innerWidth-.5)*2.2));E.input.virtual('y','ptr',clamp((.5-e.clientY/innerHeight)*2.2))}
-cv.addEventListener('pointerdown',e=>{pointer=true;move(e)});cv.addEventListener('pointermove',e=>{if(pointer)move(e)});addEventListener('pointerup',()=>pointer=false);addEventListener('pointercancel',()=>pointer=false);
-addEventListener('keydown',e=>{if(e.key==='Escape')pause()});
+function move(e){if(E.phase!=='play'||mode!=='html')return;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;E.input.virtual('x','ptr',clamp(((e.clientX-r.left)/r.width-.5)*2.2));E.input.virtual('y','ptr',clamp((.5-(e.clientY-r.top)/r.height)*2.2))}
+cv.addEventListener('pointerdown',e=>{pointer=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}move(e)});cv.addEventListener('pointermove',e=>{if(pointer||e.pointerType==='mouse')move(e)});addEventListener('pointerup',()=>pointer=false);addEventListener('pointercancel',()=>pointer=false);
+addEventListener('keydown',e=>{if(e.key==='Escape')pause();if(E.phase==='play'&&mode==='html'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 reset();ui();renderShop();E.setPhase('menu');E.start();
 }
-})();
+})().catch(error=>{console.error('AWE Motion Flight startup failed',error);if(window.__AWE_START_LEGACY__){window.__AWE_START_LEGACY__()}else{$('status').textContent='Խաղը չհաջողվեց բեռնել։ Թարմացրու էջը կամ փորձիր այլ դիտարկիչ։';$('modal').style.display='grid'}});
 }
 </script>
 </body></html>
