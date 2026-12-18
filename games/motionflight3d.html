@@ -150,7 +150,7 @@ function render(a,d){if(LOW_POWER){const now=performance.now(),limit=ULTRA_LOW?5
  renderer.render(scene,camera)}
 // ---------- camera input ----------
 const stage=$('cameraStage'),ERR={NotAllowedError:'Տեսախցիկի թույլտվությունը մերժված է։ Բացիր կայքի կարգավորումները → Permissions → Camera → Allow, ապա թարմացրու էջը։',NotFoundError:'Տեսախցիկ չի գտնվել։',NotReadableError:'Տեսախցիկը զբաղված է մեկ այլ հավելվածով։ Փակիր այն և փորձիր կրկին։',SecurityError:'Տեսախցիկի համար անհրաժեշտ է HTTPS (բացիր կայքը https://-ով)։',NotSupportedError:'Այս դիտարկիչը տեսախցիկի API չի տրամադրում։ Փորձիր Chrome կամ Safari։'};
-const motion=new MotionInput({video:$('camera'),canvas:$('view'),onStatus:c=>{if(E.phase!=='prep')return;banner({permission:'📷 Թույլատրիր տեսախցիկը…',model:'⏳ Բեռնվում է ճանաչման մոդելը (առաջին անգամ՝ մի քանի վայրկյան)',cpu:'GPU-ն չի աջակցվում՝ անցնում ենք CPU-ի…',ready:mode==='hand'?'✋ Ձեռքդ պահիր տեսախցիկի առջև՝ կենտրոնում':'🧍 Տարածիր ձեռքերդ թևերի պես և մնա անշարժ'}[c]||bannerText)}});
+const motion=new MotionInput({video:$('camera'),canvas:$('view'),onStatus:c=>{if(E.phase!=='prep')return;banner({permission:'📷 Թույլատրիր տեսախցիկը…',model:'⏳ Բեռնվում է ճանաչման մոդելը (առաջին անգամ՝ մի քանի վայրկյան)',cpu:'GPU-ն չի աջակցվում՝ անցնում ենք CPU-ի…',ready:mode==='hand'?'✋ Ձեռքդ պահիր տեսախցիկի առջև՝ կենտրոնում':'🧍 Տարածիր ձեռքերդ թևերի պես և մնա անշարժ',legacy:'📷 Հին տեսախցիկի համատեղելի ռեժիմ․ շարժվիր տեսախցիկի առաջ'}[c]||bannerText)}});
 motion.cfg=S.v;
 async function startCamera(m){const id=++runId;stage.style.display='block';lastFound=null;
  try{if(!await motion.start(m==='hand'?'hand':'body')||id!==runId)return}
