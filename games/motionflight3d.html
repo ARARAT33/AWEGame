@@ -179,8 +179,8 @@ $('handMode').onclick=()=>start('hand');
 async function refreshCameras(){const sel=$('cameraDevice'),old=sel.value;try{const list=await motion.listCameras();sel.innerHTML='<option value="">Ավտոմատ տեսախցիկ</option>'+list.map((d,i)=>'<option value="'+d.deviceId.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+(d.label||('Տեսախցիկ '+(i+1)))+'</option>').join('');if(old&&list.some(d=>d.deviceId===old))sel.value=old;$('status').textContent=list.length?'Հայտնաբերվեց '+list.length+' տեսախցիկ։ OBS Virtual Camera-ն ընտրիր ցանկից։':'Տեսախցիկները դեռ չեն հայտնաբերվել․ նախ թույլատրիր տեսախցիկի մուտքը։'}catch(e){$('status').textContent='Տեսախցիկների ցանկը հասանելի չէ․ '+e.message}}
 $('refreshCameras').onclick=refreshCameras;
 $('cameraDevice').onfocus=refreshCameras;
-$('vdoSensor').onclick=()=>startCamera('sensor',{display:true});
-$('vdoHand').onclick=()=>startCamera('hand',{display:true});
+$('vdoSensor').onclick=()=>start('sensor',{display:true});
+$('vdoHand').onclick=()=>start('hand',{display:true});
 refreshCameras();
 $('vrMode').onclick=async()=>{const st=$('status');if(!E.caps.xr){st.textContent='Այս դիտարկիչը WebXR չի աջակցում։ Օգտագործիր HTML, SENSOR կամ HAND ռեժիմը։';return}
  try{if(!await navigator.xr.isSessionSupported('immersive-vr')){st.textContent='VR սարք չի գտնվել։';return}
