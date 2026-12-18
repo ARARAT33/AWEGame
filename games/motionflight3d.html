@@ -162,6 +162,7 @@ const motion=new MotionInput({video:$('camera'),canvas:$('view'),onStatus:c=>{if
 motion.cfg=S.v;
 async function startCamera(m,source={}){const id=++runId;stage.style.display='block';lastFound=null;
  try{if(!await motion.start(m==='hand'?'hand':'body',source)||id!==runId)return}
+ await refreshCameras();
  catch(e){if(id!==runId)return;console.error(e);motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Տեսախցիկը չաշխատեց',ERR[e.name]||('Սխալ․ '+(e.message||e.name)+'։ Ստուգիր ինտերնետ կապը և փորձիր կրկին։'),false);return}
  const calibrated=await new Promise(resolve=>{const began=performance.now(),iv=setInterval(()=>{if(id!==runId){clearInterval(iv);resolve(false)}else if(!motion.cal){clearInterval(iv);resolve(true)}else if(performance.now()-began>15000){clearInterval(iv);resolve(false)}else banner('◎ Չափաբերում… '+Math.round(motion.state.progress*100)+'%')},100)});
  if(id!==runId)return;
@@ -170,7 +171,7 @@ async function startCamera(m,source={}){const id=++runId;stage.style.display='bl
  if(id!==runId)return;banner('');E.setPhase('play')}
 function start(m){runId++;motion.stop();stage.style.display='none';stage.classList.remove('detected');mode=m;reset();$('modal').style.display='none';banner('');E.sound.play('start');
  $('hint').textContent={html:'HTML 3D · մկնիկը շարժիր, հպումով սահեցրու, կամ օգտագործիր սլաքները / WASD / գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m]+(LOW_POWER?' · ՑԱԾՐ ՌԵՍՈՒՐՍՆԵՐԻ ՌԵԺԻՄ':'');
- if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m)}else E.setPhase('play')}
+ if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m,{deviceId:$('cameraDevice').value||undefined})}else E.setPhase('play')}
 $('htmlMode').onclick=()=>start('html');
 $('sensorMode').onclick=()=>start('sensor');
 $('handMode').onclick=()=>start('hand');
