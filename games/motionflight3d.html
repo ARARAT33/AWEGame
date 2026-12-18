@@ -169,9 +169,10 @@ async function startCamera(m,source={}){const id=++runId;stage.style.display='bl
  if(!calibrated){motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Չհաջողվեց ճանաչել շարժումը','Կանգնիր տեսախցիկի առջև, լավ լուսավորիր սենյակը և ամբողջությամբ ցույց տուր ձեռքերդ։ Կարող ես ընտրել HTML / 3D ռեժիմը՝ առանց տեսախցիկի։',false);return}
  for(const n of [3,2,1]){if(id!==runId)return;banner(String(n));await new Promise(r=>setTimeout(r,800))}
  if(id!==runId)return;banner('');E.setPhase('play')}
-function start(m){runId++;motion.stop();stage.style.display='none';stage.classList.remove('detected');mode=m;reset();$('modal').style.display='none';banner('');E.sound.play('start');
+let displayCapture=false;
+function start(m,source=null){runId++;motion.stop();stage.style.display='none';stage.classList.remove('detected');mode=m;displayCapture=!!(source&&source.display);reset();$('modal').style.display='none';banner('');E.sound.play('start');
  $('hint').textContent={html:'HTML 3D · մկնիկը շարժիր, հպումով սահեցրու, կամ օգտագործիր սլաքները / WASD / գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m]+(LOW_POWER?' · ՑԱԾՐ ՌԵՍՈՒՐՍՆԵՐԻ ՌԵԺԻՄ':'');
- if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m,{deviceId:$('cameraDevice').value||undefined})}else E.setPhase('play')}
+ if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m,source||{deviceId:$('cameraDevice').value||undefined})}else E.setPhase('play')}
 $('htmlMode').onclick=()=>start('html');
 $('sensorMode').onclick=()=>start('sensor');
 $('handMode').onclick=()=>start('hand');
@@ -188,7 +189,7 @@ $('vrMode').onclick=async()=>{const st=$('status');if(!E.caps.xr){st.textContent
 $('stageSize').onclick=()=>stage.classList.toggle('big');
 $('recal').onclick=()=>{if(mode==='hand'||mode==='sensor')motion.recalibrate()};
 function pause(){const p=E.phase;if(p==='prep'){runId++;motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Դադար','Ընտրիր ռեժիմը՝ սկսելու համար։',false)}else if(p==='play'){if(mode==='hand'||mode==='sensor'){runId++;motion.stop();stage.style.display='none'}E.setPhase('paused');modal('Դադար','Թռիչքը դադարեցված է։',true)}}
-$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden&&!displayCapture)pause()});
 $('resume').onclick=()=>{$('modal').style.display='none';if(mode==='hand'||mode==='sensor'){E.setPhase('prep');startCamera(mode)}else E.setPhase('play')};
 // ---------- pointer / keyboard ----------
 let pointer=false;const cv=renderer.domElement;
