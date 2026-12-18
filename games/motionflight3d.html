@@ -180,7 +180,6 @@ cv.addEventListener('pointerdown',e=>{pointer=true;try{cv.setPointerCapture(e.po
 addEventListener('keydown',e=>{if(e.key==='Escape')pause();if(E.phase==='play'&&mode==='html'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 reset();ui();renderShop();E.setPhase('menu');E.start();
-}
 })().catch(error=>{console.error('AWE Motion Flight startup failed',error);if(window.__AWE_START_LEGACY__){window.__AWE_START_LEGACY__()}else{$('status').textContent='Խաղը չհաջողվեց բեռնել։ Թարմացրու էջը կամ փորձիր այլ դիտարկիչ։';$('modal').style.display='grid'}});
 }
 </script>
