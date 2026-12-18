@@ -159,7 +159,7 @@ async function startCamera(m){const id=++runId;stage.style.display='block';lastF
  for(const n of [3,2,1]){if(id!==runId)return;banner(String(n));await new Promise(r=>setTimeout(r,800))}
  if(id!==runId)return;banner('');E.setPhase('play')}
 function start(m){runId++;motion.stop();stage.style.display='none';stage.classList.remove('detected');mode=m;reset();$('modal').style.display='none';banner('');E.sound.play('start');
- $('hint').textContent={html:'HTML 3D · սահեցրու էկրանին, սլաքներ / WASD կամ գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m];
+ $('hint').textContent={html:'HTML 3D · սահեցրու էկրանին, սլաքներ / WASD կամ գեյմփադ',vr:'VR · նայիր այնտեղ, ուր ուզում ես թռչել',sensor:'SENSOR · թևերդ բացիր, թեքիր՝ ձախ/աջ, բարձրացրու՝ վեր',hand:'HAND · ձեռքդ շարժիր վեր/վար/ձախ/աջ · բռունցք՝ արգելակ'}[m]+(LOW_POWER?' · ՑԱԾՐ ՌԵՍՈՒՐՍՆԵՐԻ ՌԵԺԻՄ':'');
  if(m==='hand'||m==='sensor'){E.setPhase('prep');startCamera(m)}else E.setPhase('play')}
 $('htmlMode').onclick=()=>start('html');$('sensorMode').onclick=()=>start('sensor');$('handMode').onclick=()=>start('hand');
 $('vrMode').onclick=async()=>{const st=$('status');if(!E.caps.xr){st.textContent='Այս դիտարկիչը WebXR չի աջակցում։ Օգտագործիր HTML, SENSOR կամ HAND ռեժիմը։';return}
