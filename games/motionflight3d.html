@@ -123,7 +123,7 @@ $('paint').oninput=e=>{E.store.set('color',e.target.value);skin='custom';owned.a
 $('settingsOpen').onclick=()=>$('settings').style.display='grid';$('settingsClose').onclick=()=>$('settings').style.display='none';
 const banner=t=>{if(t===bannerText)return;bannerText=t;const b=$('banner');b.textContent=t;b.style.display=t?'block':'none'};
 function modal(title,sub,canResume){const m=$('modal');m.style.display='grid';m.querySelector('h1').textContent=title;$('modalSub').textContent=sub;$('resume').style.display=canResume?'block':'none'}
-function reset(){score=0;level=1;lives=3;inv=0;spd=.5;lostT=0;target.x=0;target.y=0;E.input.virtual('x','ptr',0);E.input.virtual('y','ptr',0);plane.visible=true;plane.position.set(0,0,mode==='vr'?-4:4);plane.rotation.set(0,0,0);
+function reset(){score=0;level=1;lives=3;inv=0;spd=.5;lostT=0;target.x=0;target.y=0;mouseTarget.x=0;mouseTarget.y=0;E.input.virtual('x','ptr',0);E.input.virtual('y','ptr',0);plane.visible=true;plane.position.set(0,0,mode==='vr'?-4:4);plane.rotation.set(0,0,0);
  rings.forEach((o,i)=>place(o,true,-30-i*18));rocks.forEach((o,i)=>place(o,false,-45-i*18));ui()}
 function endGame(){E.setPhase('over');E.sound.play('over');motion.stop();stage.style.display='none';banner('');best=Math.max(best,score);save();modal('Թռիչքն ավարտվեց','Միավորներ՝ '+score+' · Լավագույնը՝ '+best+'։ Ընտրիր ռեժիմը՝ նորից սկսելու համար։',false)}
 function collect(o){score+=10;addCoins(5);level=1+Math.floor(score/100);recycle(o,true);E.sound.play('coin');navigator.vibrate?.(15);ui()}
@@ -161,9 +161,15 @@ const stage=$('cameraStage'),ERR={NotAllowedError:'Տեսախցիկի թույլ
 const motion=new MotionInput({video:$('camera'),canvas:$('view'),onStatus:c=>{if(E.phase!=='prep')return;banner({permission:'📷 Թույլատրիր տեսախցիկը…',model:'⏳ Բեռնվում է ճանաչման մոդելը (առաջին անգամ՝ մի քանի վայրկյան)',cpu:'GPU-ն չի աջակցվում՝ անցնում ենք CPU-ի…',ready:mode==='hand'?'✋ Ձեռքդ պահիր տեսախցիկի առջև՝ կենտրոնում':'🧍 Տարածիր ձեռքերդ թևերի պես և մնա անշարժ',legacy:'📷 Հին տեսախցիկի համատեղելի ռեժիմ․ շարժվիր տեսախցիկի առաջ'}[c]||bannerText)}});
 motion.cfg=S.v;
 async function startCamera(m,source={}){const id=++runId;stage.style.display='block';lastFound=null;
- try{if(!await motion.start(m==='hand'?'hand':'body',source)||id!==runId)return}
- await refreshCameras();
- catch(e){if(id!==runId)return;console.error(e);motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Տեսախցիկը չաշխատեց',ERR[e.name]||('Սխալ․ '+(e.message||e.name)+'։ Ստուգիր ինտերնետ կապը և փորձիր կրկին։'),false);return}
+ try{
+  if(!await motion.start(m==='hand'?'hand':'body',source)||id!==runId)return;
+  await refreshCameras();
+ }catch(e){
+  if(id!==runId)return;
+  console.error(e);motion.stop();stage.style.display='none';E.setPhase('menu');banner('');
+  modal('Տեսախցիկը չաշխատեց',ERR[e.name]||('Սխալ․ '+(e.message||e.name)+'։ Ստուգիր ինտերնետ կապը և փորձիր կրկին։'),false);
+  return;
+ }
  const calibrated=await new Promise(resolve=>{const began=performance.now(),iv=setInterval(()=>{if(id!==runId){clearInterval(iv);resolve(false)}else if(!motion.cal){clearInterval(iv);resolve(true)}else if(performance.now()-began>15000){clearInterval(iv);resolve(false)}else banner('◎ Չափաբերում… '+Math.round(motion.state.progress*100)+'%')},100)});
  if(id!==runId)return;
  if(!calibrated){motion.stop();stage.style.display='none';E.setPhase('menu');banner('');modal('Չհաջողվեց ճանաչել շարժումը','Կանգնիր տեսախցիկի առջև, լավ լուսավորիր սենյակը և ամբողջությամբ ցույց տուր ձեռքերդ։ Կարող ես ընտրել HTML / 3D ռեժիմը՝ առանց տեսախցիկի։',false);return}
